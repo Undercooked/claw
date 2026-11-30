@@ -26,7 +26,45 @@ The details are still being worked out and will be refined with playtesters.
 
 ## Built with
 
-- [Godot Engine](https://godotengine.org/)
+- [Godot Engine](https://godotengine.org/) 4.7, using the Compatibility renderer so the game runs on low-end hardware.
+
+## Running the game from source
+
+### Install Godot
+
+Download the standard (not .NET) build of **Godot 4.7** for your platform from [godotengine.org/download](https://godotengine.org/download). Godot doesn't need installing: unzip it and run the executable.
+
+### Launch the game
+
+From a terminal in the repository folder, open the project in the Godot editor:
+
+```sh
+<path-to-godot-executable> --path . -e
+```
+
+Leave out `-e` to run the game without opening the editor.
+
+## Building an executable
+
+Exporting turns the project into a game that runs without Godot installed.
+
+### One-time setup: export template
+
+Godot needs an export template, a prebuilt game runtime, to build the executable. It's installed once per machine for each Godot version, and it isn't stored in this repository.
+
+1. In the editor, open **Editor → Manage Export Templates…**.
+2. Select only **Windows x86_64 → `windows_release_x86_64.exe`**.
+3. Click **Download and Install**.
+
+### Export
+
+From a terminal in the repository folder, run:
+
+```sh
+<path-to-godot-executable> --headless --path . --export-release "Windows Desktop" publish/Claw.exe
+```
+
+This builds a single release executable, `publish/Claw.exe`, which you can launch directly. Exported builds are ignored by git.
 
 ## Contributing
 

@@ -10,6 +10,7 @@ export_credentials.cfg
 # Exported builds
 /build/
 /export/
+/publish/
 *.pck
 *.exe
 *.x86_64

@@ -19,13 +19,18 @@ When a requirement is implemented, it moves from the second section to the first
 
 ## Implemented
 
-*None yet.*
+### Presentation
+
+- **R-001:** The game is 3D.
+
+### Game start
+
+- **R-006:** When the game launches, the player is taken straight into the game world.
 
 ## Accepted, not yet implemented
 
 ### Presentation
 
-- **R-001:** The game is 3D.
 - **R-002:** The game uses an isometric perspective.
 - **R-003:** The camera is always centred on the player's character.
 
@@ -33,10 +38,6 @@ When a requirement is implemented, it moves from the second section to the first
 
 - **R-004:** The player controls a single character.
 - **R-005:** The player right-clicks to tell their character where to move to.
-
-### Game start
-
-- **R-006:** When the game launches, the player is taken straight into the game world.
 
 ### Feedback
 

@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://cnhnsx6fu7r2y"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4rhad"]
+
+[sub_resource type="Sky" id="Sky_dphjl"]
+sky_material = SubResource("ProceduralSkyMaterial_4rhad")
+
+[sub_resource type="Environment" id="Environment_sl2e5"]
+background_mode = 2
+sky = SubResource("Sky_dphjl")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1fp7r"]
+albedo_color = Color(0.35, 0.5, 0.3, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_6m72w"]
+material = SubResource("StandardMaterial3D_1fp7r")
+size = Vector2(50, 50)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v5dby"]
+albedo_color = Color(0.8, 0.45, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t5ptc"]
+material = SubResource("StandardMaterial3D_v5dby")
+
+[node name="World" type="Node3D" unique_id=1271703846]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2060235483]
+environment = SubResource("Environment_sl2e5")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1915378061]
+transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1894222194]
+mesh = SubResource("PlaneMesh_6m72w")
+
+[node name="ReferenceBox" type="MeshInstance3D" parent="." unique_id=2094445609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("BoxMesh_t5ptc")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1851770171]
+transform = Transform3D(0.70710677, -0.40824828, 0.57735026, 0, 0.8164966, 0.57735026, -0.70710677, -0.40824828, 0.57735026, 10, 10, 10)
+fov = 40.0
