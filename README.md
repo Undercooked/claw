@@ -8,7 +8,7 @@ The players steer the game. While playing, you can report bugs and suggest featu
 
 **The issue with the most votes is the next thing that gets worked on.**
 
-The game will grow out of early playtesting and community feedback rather than a fixed design document. The specification will take shape as we go.
+The game will grow out of early playtesting and community feedback rather than a fixed design document. The specification will take shape as we go. The current version is in the [game specification](spec/game_spec.md).
 
 ## Status
 
