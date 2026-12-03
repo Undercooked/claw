@@ -15,6 +15,13 @@ func _plugging() -> void:
 	})
 
 
+## gd-plug quits through request_quit() with no exit code once its background
+## work finishes, and the default of -1 makes every run look like a failure.
+## No exit code given means success here.
+func request_quit(exit_code = 0):
+	return super(exit_code)
+
+
 ## gd-plug keeps full clones of each addon's repository in .plugged/. Without a
 ## .gdignore there, Godot would treat those clones as part of the project and
 ## see every addon class twice.

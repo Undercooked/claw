@@ -66,7 +66,10 @@ jobs:
 
       - name: Install addons
         if: steps.addons-cache.outputs.cache-hit != 'true'
-        run: '"$GODOT_BIN" --headless --path . -s plug.gd install'
+        # gd-plug's exit code doesn't report failed downloads, so check the result.
+        run: |
+          "$GODOT_BIN" --headless --path . -s plug.gd install
+          test -f addons/gdUnit4/plugin.cfg || { echo "::error::gdUnit4 wasn't installed."; exit 1; }
 
       - name: Import project
         run: '"$GODOT_BIN" --headless --path . --import'
