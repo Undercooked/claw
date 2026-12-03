@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cnhnsx6fu7r2y"]
 
 [ext_resource type="PackedScene" uid="uid://cnkvsmo33aiu1" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://csp5xqamm0jgm" path="res://scenes/world/follow_camera.gd" id="2_camera"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4rhad"]
 
@@ -34,6 +35,8 @@ mesh = SubResource("PlaneMesh_6m72w")
 
 [node name="Player" parent="." unique_id=1630588212 instance=ExtResource("1_player")]
 
-[node name="Camera" type="Camera3D" parent="." unique_id=1851770171]
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target") unique_id=1851770171]
 transform = Transform3D(0.70710677, -0.40824828, 0.57735026, 0, 0.8164966, 0.57735026, -0.70710677, -0.40824828, 0.57735026, 10, 10, 10)
 fov = 40.0
+script = ExtResource("2_camera")
+target = NodePath("../Player")
