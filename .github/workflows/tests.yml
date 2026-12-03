@@ -1,0 +1,88 @@
+# Runs the gdUnit4 test suite on every push, on any branch.
+#
+# Branch protection on main requires the "test" job below to pass, and requires
+# branches to be up to date with main before merging. Together that means a pull
+# request can only merge once its tests have passed on top of the latest main.
+name: Tests
+
+on:
+  push:
+  # Lets update_branches.yml re-run the tests after it merges main into a branch.
+  workflow_dispatch:
+
+# A newer push to the same branch makes an older run pointless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION
+          zip=Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          curl -fsSL -O "$base/$zip" -O "$base/SHA512-SUMS.txt"
+          grep " $zip\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$zip" && rm "$zip" SHA512-SUMS.txt
+
+      - name: Set Godot path
+        run: echo "GODOT_BIN=$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
+
+      # gdUnit4 won't run headless, because Godot doesn't deliver input events
+      # there. A virtual display with software OpenGL stands in for a screen.
+      - name: Install virtual display
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+
+      - name: Cache addons
+        id: addons-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            .plugged
+            addons
+            !addons/gd-plug
+          key: addons-${{ hashFiles('plug.gd', 'addons/gd-plug/plug.gd') }}
+
+      - name: Install addons
+        if: steps.addons-cache.outputs.cache-hit != 'true'
+        # gd-plug's exit code doesn't report failed downloads, so check the result.
+        run: |
+          "$GODOT_BIN" --headless --path . -s plug.gd install
+          test -f addons/gdUnit4/plugin.cfg || { echo "::error::gdUnit4 wasn't installed."; exit 1; }
+
+      - name: Import project
+        run: '"$GODOT_BIN" --headless --path . --import'
+
+      - name: Run tests
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash addons/gdUnit4/runtest.sh -a res://test -c
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: reports/
+          if-no-files-found: ignore

@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://cnhnsx6fu7r2y"]
 
+[ext_resource type="PackedScene" uid="uid://cnkvsmo33aiu1" path="res://scenes/player/player.tscn" id="1_player"]
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4rhad"]
 
 [sub_resource type="Sky" id="Sky_dphjl"]
@@ -18,12 +20,6 @@ albedo_color = Color(0.35, 0.5, 0.3, 1)
 material = SubResource("StandardMaterial3D_1fp7r")
 size = Vector2(50, 50)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v5dby"]
-albedo_color = Color(0.8, 0.45, 0.25, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_t5ptc"]
-material = SubResource("StandardMaterial3D_v5dby")
-
 [node name="World" type="Node3D" unique_id=1271703846]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2060235483]
@@ -36,9 +32,7 @@ shadow_enabled = true
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=1894222194]
 mesh = SubResource("PlaneMesh_6m72w")
 
-[node name="ReferenceBox" type="MeshInstance3D" parent="." unique_id=2094445609]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("BoxMesh_t5ptc")
+[node name="Player" parent="." unique_id=1630588212 instance=ExtResource("1_player")]
 
 [node name="Camera" type="Camera3D" parent="." unique_id=1851770171]
 transform = Transform3D(0.70710677, -0.40824828, 0.57735026, 0, 0.8164966, 0.57735026, -0.70710677, -0.40824828, 0.57735026, 10, 10, 10)

@@ -12,7 +12,7 @@ The game will grow out of early playtesting and community feedback rather than a
 
 ## Status
 
-Early development. Nothing is playable yet.
+Early development. You can walk a character around an empty world.
 
 ## How feedback works
 
@@ -34,6 +34,16 @@ The details are still being worked out and will be refined with playtesters.
 
 Download the standard (not .NET) build of **Godot 4.7** for your platform from [godotengine.org/download](https://godotengine.org/download). Godot doesn't need installing: unzip it and run the executable.
 
+### Install addons
+
+Third-party addons aren't stored in this repository. They're listed in `plug.gd` and installed by [gd-plug](https://github.com/imjp94/gd-plug), which needs [git](https://git-scm.com/downloads) on your `PATH`. From a terminal in the repository folder, run:
+
+```sh
+<path-to-godot-executable> --headless --path . -s plug.gd install
+```
+
+Run this before opening the project for the first time, and again whenever `plug.gd` changes.
+
 ### Launch the game
 
 From a terminal in the repository folder, open the project in the Godot editor:
@@ -43,6 +53,25 @@ From a terminal in the repository folder, open the project in the Godot editor:
 ```
 
 Leave out `-e` to run the game without opening the editor.
+
+### Run the tests
+
+Tests use [gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4), which is installed with the other addons. From a terminal in the repository folder, run:
+
+Windows (PowerShell):
+
+```powershell
+$env:GODOT_BIN = "<path-to-godot-executable>"
+.\addons\gdUnit4\runtest.cmd -a res://test -c
+```
+
+Linux:
+
+```sh
+GODOT_BIN=<path-to-godot-executable> bash addons/gdUnit4/runtest.sh -a res://test -c
+```
+
+A game window opens briefly while the tests run, because the tests simulate mouse clicks and Godot doesn't deliver input in headless mode. `-c` runs every test even after one fails, instead of stopping at the first failure. An HTML report is written to `reports/`.
 
 ## Building an executable
 
