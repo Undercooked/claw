@@ -17,6 +17,14 @@ export_credentials.cfg
 *.apk
 *.aab
 
+# Addons are installed by gd-plug from plug.gd; only gd-plug itself is tracked
+.plugged/
+/addons/*
+!/addons/gd-plug/
+
+# Test reports (gdUnit4)
+/reports/
+
 # Mono / C#
 .mono/
 data_*/

@@ -1,0 +1,69 @@
+# Merges main into every open pull request's branch that is behind it, and
+# re-runs that branch's tests, so each pull request is tested against the
+# latest main. Until that run passes, branch protection blocks the merge.
+#
+# Runs when main changes, and when a pull request is opened or reopened, in
+# case main moved on after its branch was created.
+#
+# Branch updates made with GITHUB_TOKEN don't trigger push workflows (GitHub's
+# guard against loops), so the tests are started explicitly with
+# workflow_dispatch, which GITHUB_TOKEN is allowed to trigger.
+name: Update pull request branches
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, reopened]
+
+concurrency:
+  group: update-branches
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Update branches and re-run their tests
+        run: |
+          gh pr list --base main --state open --limit 100 \
+            --json number,headRefName,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | "\(.number) \(.headRefName) \(.headRefOid)"' |
+          while read -r number branch old_sha; do
+            behind=$(gh api "repos/$GH_REPO/compare/main...$old_sha" --jq .behind_by)
+            if [ "$behind" = "0" ]; then
+              echo "#$number ($branch) is already up to date."
+              continue
+            fi
+
+            if ! gh api -X PUT "repos/$GH_REPO/pulls/$number/update-branch" \
+                 -f expected_head_sha="$old_sha" --silent; then
+              echo "::warning::#$number ($branch) couldn't be updated, probably a merge conflict. Merge main into it by hand."
+              continue
+            fi
+
+            # The update happens in the background: wait for the new commit
+            # before starting the tests, so they run on the merge result.
+            for _ in $(seq 30); do
+              new_sha=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
+              [ "$new_sha" != "$old_sha" ] && break
+              sleep 2
+            done
+            if [ "$new_sha" = "$old_sha" ]; then
+              echo "::warning::#$number ($branch) wasn't updated within 60 seconds."
+              continue
+            fi
+
+            gh workflow run tests.yml --ref "$branch"
+            echo "#$number ($branch) updated to $new_sha and tests started."
+          done
