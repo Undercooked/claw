@@ -22,7 +22,7 @@ When a requirement is implemented, it moves from the second section to the first
 ### Presentation
 
 - **R-001:** The game is 3D.
-- **R-002:** The game uses an isometric perspective.
+- **R-002:** The game uses an isometric angle.
 - **R-003:** The camera is always centred on the player's character.
 
 ### Character and controls

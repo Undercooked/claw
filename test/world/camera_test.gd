@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Tests for R-002 (the game uses an isometric perspective) and R-003 (the
+## Tests for R-002 (the game uses an isometric angle) and R-003 (the
 ## camera is always centred on the player's character).
 ##
 ## The camera keeps a perspective lens; what makes the view isometric is its
