@@ -3,6 +3,10 @@ extends CharacterBody3D
 ## The character the player controls. Walks in a straight line to the point
 ## on the ground that the player right-clicks.
 
+## The physics layer that ground bodies are on, named "ground" in the
+## project settings. Only ground can be right-clicked to walk to.
+const GROUND_LAYER := 1 << 1
+
 ## Walking speed in metres per second.
 @export var move_speed := 5.0
 
@@ -47,11 +51,15 @@ func is_moving() -> bool:
 	return _target != null
 
 
-## Returns the point on the ground (the plane y = 0) under the given screen
-## position, or null if that position doesn't point at the ground, for
-## example when it's on the sky.
+## Returns the point on the ground under the given screen position, or null
+## if that position doesn't point at the ground, for example when it's on the
+## sky or past the ground's edge. Only physics bodies on the ground layer count
+## as ground.
 static func ground_point_under(camera: Camera3D, screen_position: Vector2) -> Variant:
-	var ground := Plane(Vector3.UP, 0.0)
-	return ground.intersects_ray(
-		camera.project_ray_origin(screen_position),
-		camera.project_ray_normal(screen_position))
+	var from := camera.project_ray_origin(screen_position)
+	var to := from + camera.project_ray_normal(screen_position) * camera.far
+	var query := PhysicsRayQueryParameters3D.create(from, to, GROUND_LAYER)
+	var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return null
+	return hit.position
