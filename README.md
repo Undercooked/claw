@@ -12,7 +12,7 @@ The game will grow out of early playtesting and community feedback rather than a
 
 ## Status
 
-Early development. You can walk a character around an empty world.
+Early development. You can walk a character around a mostly empty world. Stopping on the yellow Feedback pad opens a box where you can type feedback. Submitted feedback is saved as a `.txt` file in a `feedback` folder in the game's user data folder, which on Windows is `%APPDATA%\Godot\app_userdata\Claw\feedback`. It isn't sent anywhere yet.
 
 ## How feedback works
 

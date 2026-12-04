@@ -7,6 +7,10 @@ extends CharacterBody3D
 ## project settings. Only ground can be right-clicked to walk to.
 const GROUND_LAYER := 1 << 1
 
+## Emitted when the character reaches where it was walking to and stops.
+## Not emitted when a new destination replaces the current one mid-walk.
+signal arrived
+
 ## Walking speed in metres per second.
 @export var move_speed := 5.0
 
@@ -36,6 +40,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		velocity = Vector3.ZERO
 		_target = null
+		arrived.emit()
 		return
 	velocity = offset / distance * move_speed
 	move_and_slide()
