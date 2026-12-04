@@ -1,0 +1,206 @@
+extends GdUnitTestSuite
+## Tests for R-012: the game has multiplayer. Copies of the game on the same
+## network find each other with no setup: the first one hosts, later ones join,
+## and every player sees the other players' characters walk around.
+##
+## Each test runs several copies of the game side by side, each in its own
+## viewport with its own 3D world and its own network connection, on ports
+## no other test uses. They talk over this machine's own network address.
+
+const WORLD := preload("res://scenes/world/world.tscn")
+const TIMEOUT_MSEC := 5000
+
+## The viewports holding this test's games.
+var _games: Array[SubViewport] = []
+var _port: int
+
+
+func before_test() -> void:
+	_port = 40000 + 2 * randi_range(0, 4999)
+
+
+func after_test() -> void:
+	for game: SubViewport in _games:
+		var path := game.get_path()
+		game.free()
+		get_tree().set_multiplayer(null, path)
+	_games.clear()
+
+
+func test_first_game_hosts_when_no_other_game_is_running() -> void:
+	var a := _start_game()
+
+	await _wait_until(func(): return _session(a).state == LanSession.State.HOSTING)
+
+	assert_int(_session(a).state).is_equal(LanSession.State.HOSTING)
+
+
+func test_next_game_joins_the_running_game() -> void:
+	var a := await _start_hosting_game()
+	var b := _start_game()
+
+	await _wait_until(func(): return _session(b).state == LanSession.State.JOINED)
+
+	assert_int(_session(b).state).is_equal(LanSession.State.JOINED)
+	assert_int(_session(a).state).is_equal(LanSession.State.HOSTING)
+
+
+func test_players_see_each_others_characters() -> void:
+	var a := await _start_hosting_game()
+	var b := _start_game()
+
+	await _wait_until(func(): return _others(a).size() == 1 and _others(b).size() == 1)
+	await _frames(10)
+
+	assert_int(_others(a).size()).is_equal(1)
+	assert_int(_others(b).size()).is_equal(1)
+	assert_int(_players(a).size()).is_equal(1)
+	assert_int(_players(b).size()).is_equal(1)
+
+
+func test_other_players_character_walks_where_they_walk() -> void:
+	var a := await _start_hosting_game()
+	var b := _start_game()
+	await _wait_until(func(): return _others(a).size() == 1 and _others(b).size() == 1)
+	var destination := Vector3(3, 0, -2)
+
+	_player(a).move_to(destination)
+	_player(b).move_to(-destination)
+	await _wait_until(func(): return not _player(a).is_moving() and not _player(b).is_moving())
+	await _wait_until(func():
+		return _flat(_others(b)[0].position).is_equal_approx(_flat(destination)) \
+			and _flat(_others(a)[0].position).is_equal_approx(_flat(-destination)))
+
+	assert_vector(_flat(_others(b)[0].position)).is_equal_approx(_flat(destination), Vector3.ONE * 0.01)
+	assert_vector(_flat(_others(a)[0].position)).is_equal_approx(_flat(-destination), Vector3.ONE * 0.01)
+
+
+func test_three_players_all_see_each_other() -> void:
+	var a := await _start_hosting_game()
+	var b := _start_game()
+	var c := _start_game()
+	var everyone_sees_two := func():
+		return _others(a).size() == 2 and _others(b).size() == 2 and _others(c).size() == 2
+
+	await _wait_until(everyone_sees_two)
+
+	assert_bool(everyone_sees_two.call()).is_true()
+
+
+func test_character_disappears_when_its_player_quits() -> void:
+	var a := await _start_hosting_game()
+	var b := _start_game()
+	await _wait_until(func(): return _others(a).size() == 1)
+
+	_quit(b)
+	await _wait_until(func(): return _others(a).is_empty())
+
+	assert_array(_others(a)).is_empty()
+
+
+func test_remaining_players_carry_on_when_host_quits() -> void:
+	var a := await _start_hosting_game()
+	var b := _start_game()
+	await _wait_until(func(): return _others(b).size() == 1)
+
+	_quit(a)
+	await _wait_until(func(): return _session(b).state == LanSession.State.HOSTING)
+	var c := _start_game()
+	await _wait_until(func(): return _others(b).size() == 1 and _others(c).size() == 1)
+
+	assert_int(_session(b).state).is_equal(LanSession.State.HOSTING)
+	assert_int(_others(b).size()).is_equal(1)
+	assert_int(_others(c).size()).is_equal(1)
+
+
+func test_other_players_look_different_from_own_character() -> void:
+	var a := await _start_hosting_game()
+	var b := _start_game()
+	await _wait_until(func(): return _others(b).size() == 1)
+
+	var own := _colour(_player(b))
+	var other := _colour(_others(b)[0])
+
+	assert_bool(own.is_equal_approx(other)).is_false()
+
+
+func test_own_character_can_walk_straight_away_while_searching_for_a_game() -> void:
+	var started_at := Time.get_ticks_msec()
+	var a := _start_game(5.0)
+	var start := _player(a).position
+
+	_player(a).move_to(Vector3(3, 0, -2))
+	await _wait_until(func(): return not _player(a).position.is_equal_approx(start))
+
+	assert_int(Time.get_ticks_msec() - started_at).is_less(1000)
+	assert_int(_session(a).state).is_equal(LanSession.State.SEARCHING)
+
+
+## Starts a copy of the game in its own viewport, with its own network
+## connection, searching for a game for the given number of seconds.
+func _start_game(search_time := 0.5) -> SubViewport:
+	var viewport := SubViewport.new()
+	viewport.own_world_3d = true
+	viewport.name = "Game%d" % _games.size()
+	add_child(viewport)
+	get_tree().set_multiplayer(SceneMultiplayer.new(), viewport.get_path())
+	var world := WORLD.instantiate()
+	var session: LanSession = world.get_node("LanSession")
+	session.game_port = _port
+	session.discovery_port = _port + 1
+	session.search_time = search_time
+	session.bind_address = "127.0.0.1"
+	viewport.add_child(world)
+	_games.append(viewport)
+	return viewport
+
+
+func _start_hosting_game() -> SubViewport:
+	var game := _start_game()
+	await _wait_until(func(): return _session(game).state == LanSession.State.HOSTING)
+	return game
+
+
+## Closes a copy of the game's world. Its viewport and network connection
+## stay until the end of the test, so the world must close the connection
+## itself for the other players to notice.
+func _quit(game: SubViewport) -> void:
+	game.get_node("World").free()
+
+
+func _wait_until(condition: Callable) -> void:
+	var deadline := Time.get_ticks_msec() + TIMEOUT_MSEC
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+
+func _session(game: SubViewport) -> LanSession:
+	return game.get_node("World/LanSession")
+
+
+func _player(game: SubViewport) -> Player:
+	return game.get_node("World/Player")
+
+
+func _players(game: SubViewport) -> Array[Node]:
+	return game.find_children("*", "Player", true, false)
+
+
+func _others(game: SubViewport) -> Array[Node3D]:
+	if not game.has_node("World"):
+		return []
+	return (game.get_node("World/OtherPlayers") as OtherPlayers).characters()
+
+
+func _colour(character: Node3D) -> Color:
+	var mesh: MeshInstance3D = character.get_node("Body")
+	return ((mesh.mesh as PrimitiveMesh).material as StandardMaterial3D).albedo_color
+
+
+func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0, v.z)
