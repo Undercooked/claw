@@ -4,6 +4,9 @@
 [ext_resource type="Script" uid="uid://csp5xqamm0jgm" path="res://scenes/world/follow_camera.gd" id="2_camera"]
 [ext_resource type="PackedScene" path="res://scenes/feedback/feedback_zone.tscn" id="3_zone"]
 [ext_resource type="PackedScene" path="res://scenes/feedback/feedback_overlay.tscn" id="4_overlay"]
+[ext_resource type="Script" path="res://scenes/multiplayer/lan_session.gd" id="5_session"]
+[ext_resource type="Script" path="res://scenes/multiplayer/other_players.gd" id="6_others"]
+[ext_resource type="PackedScene" path="res://scenes/multiplayer/other_player.tscn" id="7_other"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4rhad"]
 
@@ -59,5 +62,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6)
 player = NodePath("../Player")
 
 [node name="FeedbackOverlay" parent="." instance=ExtResource("4_overlay")]
+
+[node name="LanSession" type="Node" parent="."]
+script = ExtResource("5_session")
+
+[node name="OtherPlayers" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("6_others")
+player = NodePath("../Player")
+other_player_scene = ExtResource("7_other")
 
 [connection signal="player_stopped_inside" from="FeedbackZone" to="FeedbackOverlay" method="open"]

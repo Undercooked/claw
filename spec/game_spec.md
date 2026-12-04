@@ -42,8 +42,10 @@ When a requirement is implemented, it moves from the second section to the first
 - **R-010:** Clicking the Submit button saves the entered text as a `.txt` file in a player feedback folder on the local machine.
 - **R-011:** The Submit button cannot be clicked if no text has been entered.
 
-## Accepted, not yet implemented
-
 ### Multiplayer
 
 - **R-012:** The game has multiplayer.
+
+## Accepted, not yet implemented
+
+None at the moment.
