@@ -44,4 +44,6 @@ When a requirement is implemented, it moves from the second section to the first
 
 ## Accepted, not yet implemented
 
-None at the moment.
+### Multiplayer
+
+- **R-012:** The game has multiplayer.
