@@ -34,8 +34,6 @@ When a requirement is implemented, it moves from the second section to the first
 
 - **R-006:** When the game launches, the player is taken straight into the game world.
 
-## Accepted, not yet implemented
-
 ### Feedback
 
 - **R-007:** Inside the world there is an area that the player's character can move into. Moving into it opens the feedback overlay.
@@ -43,3 +41,7 @@ When a requirement is implemented, it moves from the second section to the first
 - **R-009:** Clicking the Cancel button or pressing Esc closes the feedback overlay.
 - **R-010:** Clicking the Submit button saves the entered text as a `.txt` file in a player feedback folder on the local machine.
 - **R-011:** The Submit button cannot be clicked if no text has been entered.
+
+## Accepted, not yet implemented
+
+None at the moment.

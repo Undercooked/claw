@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/feedback/feedback_overlay.gd" id="1_overlay"]
+
+[node name="FeedbackOverlay" type="CanvasLayer"]
+script = ExtResource("1_overlay")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Panel" type="PanelContainer" parent="Dim"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -160.0
+offset_right = 250.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Dim/Panel"]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Rows" type="VBoxContainer" parent="Dim/Panel/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Dim/Panel/Margin/Rows"]
+text = "Feedback"
+horizontal_alignment = 1
+
+[node name="TextBox" type="TextEdit" parent="Dim/Panel/Margin/Rows"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+placeholder_text = "Report a bug or suggest an idea"
+wrap_mode = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Dim/Panel/Margin/Rows"]
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="CancelButton" type="Button" parent="Dim/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+text = "Cancel"
+
+[node name="SubmitButton" type="Button" parent="Dim/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+text = "Submit"
