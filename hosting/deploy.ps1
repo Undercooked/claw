@@ -43,10 +43,11 @@ $address = Get-ClawAddress
 $target = "$($Claw.AdminUsername)@$address"
 $ssh = Get-ClawSshArgs
 
-# The server may still be booting.
+# The server may still be booting. Every ssh runs with -n, because Windows' ssh
+# can otherwise wait for a key press after the remote command has finished.
 Write-Host "Connecting to $address."
 for ($attempt = 1; ; $attempt++) {
-    & ssh @ssh $target true 2>$null
+    & ssh -n @ssh $target true 2>$null
     if ($LASTEXITCODE -eq 0) { break }
     if ($attempt -ge 20) { throw "Couldn't connect to the server over SSH." }
     Start-Sleep -Seconds 6
@@ -58,7 +59,7 @@ $bundleDir = Join-Path $build 'bundle'
 Remove-Item $bundleDir -Recurse -Force -ErrorAction SilentlyContinue
 $null = New-Item -ItemType Directory $bundleDir
 Copy-Item (Join-Path $PSScriptRoot 'server' '*') $bundleDir
-$deployedHash = & ssh @ssh $target 'cat /opt/claw/claw.pck.sha256 2>/dev/null'
+$deployedHash = & ssh -n @ssh $target 'cat /opt/claw/claw.pck.sha256 2>/dev/null'
 if ($deployedHash -eq $packHash) {
     Write-Host 'The server already has this build of the game. Only refreshing its setup.'
 }
@@ -75,7 +76,7 @@ if ($LASTEXITCODE) { throw 'Uploading to the server failed.' }
 Write-Host 'Installing and restarting the game server.'
 $install = 'rm -rf /tmp/claw-bundle && mkdir /tmp/claw-bundle && tar -xzf /tmp/claw-bundle.tar.gz -C /tmp/claw-bundle && rm /tmp/claw-bundle.tar.gz && ' +
     "sudo bash /tmp/claw-bundle/setup.sh $($Claw.GodotVersion) $($Claw.GamePort)"
-& ssh @ssh $target $install
+& ssh -n @ssh $target $install
 if ($LASTEXITCODE) { throw 'Installing the game server failed.' }
 
 Write-Host "The game server is running at $address, port $($Claw.GamePort) (UDP)."

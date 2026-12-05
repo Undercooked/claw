@@ -47,11 +47,10 @@ When a requirement is implemented, it moves from the second section to the first
 ### Multiplayer
 
 - **R-012:** The game has multiplayer.
+- **R-013:** Players can play together over the internet, not only on the same local network.
+- **R-014:** The shared game world is hosted online, so it keeps existing when any player leaves, including the first player who joined it.
 - **R-015:** Until the game has connected to the other players, a loading indicator is shown and the game can't be played. If it can't connect, the player is told so and can try again.
 
 ## Accepted, not yet implemented
 
-### Multiplayer
-
-- **R-013:** Players can play together over the internet, not only on the same local network.
-- **R-014:** The shared game world is hosted online, so it keeps existing when any player leaves, including the first player who joined it.
+None at the moment.

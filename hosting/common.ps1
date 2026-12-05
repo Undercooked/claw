@@ -37,11 +37,14 @@ function Connect-Claw {
     .SYNOPSIS
     Makes sure there's an Azure sign-in with a subscription selected, opening
     the browser to sign in if there isn't one yet.
+
+    .DESCRIPTION
+    Some directories (tenants) need the user to sign in to them on their own,
+    for example to pass multi-factor authentication, before their subscriptions
+    can be used. If the first sign-in finds no usable subscription, this lists
+    those directories, asks which one to use, and signs in to it.
     #>
-    param(
-        [string]$SubscriptionId = $env:CLAW_AZURE_SUBSCRIPTION,
-        [string]$TenantId = $env:CLAW_AZURE_TENANT
-    )
+    param([string]$SubscriptionId = $env:CLAW_AZURE_SUBSCRIPTION)
 
     foreach ($module in 'Az.Accounts', 'Az.Resources', 'Az.Compute', 'Az.Network') {
         if (-not (Get-Module -ListAvailable $module)) {
@@ -57,20 +60,47 @@ function Connect-Claw {
         catch { $signedIn = $false }
     }
     if (-not $signedIn) {
-        Write-Host 'Signing in to Azure. Finish signing in in the browser window that opens.'
         $options = @{}
-        if ($TenantId) { $options.Tenant = $TenantId }
         if ($SubscriptionId) { $options.Subscription = $SubscriptionId }
-        $null = Connect-AzAccount @options
+        Write-Host 'Signing in to Azure. Finish signing in in the window that opens.'
+        $warnings = @()
+        $null = Connect-AzAccount @options -WarningVariable warnings -WarningAction SilentlyContinue
         $context = Get-AzContext
+        if (-not $context.Subscription) {
+            $directories = @($warnings |
+                ForEach-Object { [regex]::Matches("$_", "tenant '([0-9a-fA-F-]{36})'") } |
+                ForEach-Object { $_.Groups[1].Value } |
+                Select-Object -Unique)
+            if ($directories) {
+                $chosen = Select-ClawDirectory $directories
+                Write-Host "Signing in to directory $chosen. Finish signing in in the window that opens."
+                $null = Connect-AzAccount -Tenant $chosen @options -WarningAction SilentlyContinue
+                $context = Get-AzContext
+            }
+        }
     }
     elseif ($SubscriptionId -and $context.Subscription.Id -ne $SubscriptionId) {
         $context = Set-AzContext -Subscription $SubscriptionId
     }
     if (-not $context.Subscription) {
-        throw 'The Azure sign-in has no subscription selected. Set CLAW_AZURE_SUBSCRIPTION to the subscription to use, and if it is in another directory (tenant), CLAW_AZURE_TENANT too. Then run the script again.'
+        throw 'The Azure sign-in has no subscription to use. Check that the account has a subscription in the directory you chose.'
     }
     Write-Host "Using Azure subscription '$($context.Subscription.Name)' as $($context.Account.Id)."
+}
+
+function Select-ClawDirectory([string[]]$Directories) {
+    if ($Directories.Count -eq 1) { return $Directories[0] }
+    Write-Host 'These directories need you to sign in to them on their own before their subscriptions can be used:'
+    for ($i = 0; $i -lt $Directories.Count; $i++) {
+        Write-Host ('  {0}. {1}' -f ($i + 1), $Directories[$i])
+    }
+    while ($true) {
+        $answer = Read-Host 'Number of the directory to use'
+        $number = 0
+        if ([int]::TryParse($answer, [ref]$number) -and $number -ge 1 -and $number -le $Directories.Count) {
+            return $Directories[$number - 1]
+        }
+    }
 }
 
 function Get-ClawVm {
@@ -134,5 +164,9 @@ function Get-ClawKnownHostsPath {
 }
 
 function Get-ClawSshArgs {
-    @('-i', $Claw.SshKeyPath, '-o', 'StrictHostKeyChecking=accept-new', '-o', "UserKnownHostsFile=$(Get-ClawKnownHostsPath)", '-o', 'ConnectTimeout=15')
+    # BatchMode: never wait for a password or other answer. ServerAlive: give
+    # up on a connection that stops responding, such as to a server still
+    # booting, instead of waiting forever.
+    @('-i', $Claw.SshKeyPath, '-o', 'StrictHostKeyChecking=accept-new', '-o', "UserKnownHostsFile=$(Get-ClawKnownHostsPath)",
+        '-o', 'ConnectTimeout=15', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=3')
 }

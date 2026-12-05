@@ -134,7 +134,7 @@ From a terminal in the repository folder:
 
 `up.ps1` builds the game server from your checkout and uploads it, compressed, only if it has changed since the last deploy. That's under 1 MB. The server downloads Godot itself.
 
-The first script you run opens the browser to sign in to Azure. The sign-in is remembered, so later scripts don't ask again. If your account has more than one subscription, pick one with `-SubscriptionId <id>` or by setting `CLAW_AZURE_SUBSCRIPTION`. No credentials are stored in the repository. The SSH key used to deploy is created in your own `.ssh` folder on first use, and only your current address is allowed to connect to the server over SSH.
+The first script you run opens a window to sign in to Azure. If the account's subscription is in a directory that needs its own sign-in, for example for multi-factor authentication, the script lists those directories and asks which one to use. The sign-in is remembered, so later scripts don't ask again. If your account has more than one subscription, pick one with `-SubscriptionId <id>` or by setting `CLAW_AZURE_SUBSCRIPTION`. No credentials are stored in the repository. The SSH key used to deploy is created in your own `.ssh` folder on first use, and only your current address is allowed to connect to the server over SSH.
 
 A deleted server costs nothing. A deallocated one costs a little for its disk and public address, and starts again faster. The server is a spot instance, so Azure may stop it at any time when it needs the capacity back. Run `up.ps1` to start it again.
 
