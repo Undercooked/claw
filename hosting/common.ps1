@@ -38,7 +38,10 @@ function Connect-Claw {
     Makes sure there's an Azure sign-in with a subscription selected, opening
     the browser to sign in if there isn't one yet.
     #>
-    param([string]$SubscriptionId = $env:CLAW_AZURE_SUBSCRIPTION)
+    param(
+        [string]$SubscriptionId = $env:CLAW_AZURE_SUBSCRIPTION,
+        [string]$TenantId = $env:CLAW_AZURE_TENANT
+    )
 
     foreach ($module in 'Az.Accounts', 'Az.Resources', 'Az.Compute', 'Az.Network') {
         if (-not (Get-Module -ListAvailable $module)) {
@@ -46,16 +49,26 @@ function Connect-Claw {
         }
     }
     $context = Get-AzContext
-    if (-not $context -or -not $context.Account) {
+    # A remembered sign-in can expire, or have no subscription. Either way,
+    # sign in again.
+    $signedIn = $context -and $context.Account -and $context.Subscription
+    if ($signedIn) {
+        try { $null = Get-AzAccessToken -ErrorAction Stop -WarningAction SilentlyContinue }
+        catch { $signedIn = $false }
+    }
+    if (-not $signedIn) {
         Write-Host 'Signing in to Azure. Finish signing in in the browser window that opens.'
-        $null = if ($SubscriptionId) { Connect-AzAccount -Subscription $SubscriptionId } else { Connect-AzAccount }
+        $options = @{}
+        if ($TenantId) { $options.Tenant = $TenantId }
+        if ($SubscriptionId) { $options.Subscription = $SubscriptionId }
+        $null = Connect-AzAccount @options
         $context = Get-AzContext
     }
     elseif ($SubscriptionId -and $context.Subscription.Id -ne $SubscriptionId) {
         $context = Set-AzContext -Subscription $SubscriptionId
     }
     if (-not $context.Subscription) {
-        throw 'The Azure sign-in has no subscription selected. Run the script again with -SubscriptionId <id>, or set CLAW_AZURE_SUBSCRIPTION.'
+        throw 'The Azure sign-in has no subscription selected. Set CLAW_AZURE_SUBSCRIPTION to the subscription to use, and if it is in another directory (tenant), CLAW_AZURE_TENANT too. Then run the script again.'
     }
     Write-Host "Using Azure subscription '$($context.Subscription.Name)' as $($context.Account.Id)."
 }
