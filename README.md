@@ -8,11 +8,11 @@ The players steer the game. While playing, you can report bugs and suggest featu
 
 **The issue with the most votes is the next thing that gets worked on.**
 
-The game will grow out of early playtesting and community feedback rather than a fixed design document. The specification will take shape as we go. The current version is in the [game specification](spec/game_spec.md).
+The game will grow out of early playtesting and community feedback rather than a fixed design document. The specification will take shape as we go. The current version is in the [game specification](spec/game_spec.md). How the game is built and hosted is in the [technical specification](spec/technical_spec.md).
 
 ## Status
 
-Early development. You can walk a character around a mostly empty world. Copies of the game running on the same local network find each other automatically: the first one started hosts the game, later ones join it, and each player sees the others' characters (in orange) walk around. The first time you start the game, Windows may ask whether to allow it through the firewall. Allow it on private networks so other players can join. Stopping on the yellow Feedback pad opens a box where you can type feedback. Submitted feedback is saved as a `.txt` file in a `feedback` folder in the game's user data folder, which on Windows is `%APPDATA%\Godot\app_userdata\Claw\feedback`. It isn't sent anywhere yet.
+Early development. You can walk a character around a mostly empty world, and see other players' characters (in orange) walk around it too. When the game starts, it joins the online server if it's running. If it isn't, copies of the game on the same local network find each other automatically: the first one started hosts the game and later ones join it. The first time you start the game, Windows may ask whether to allow it through the firewall. Allow it on private networks so other players can join. Stopping on the yellow Feedback pad opens a box where you can type feedback. Submitted feedback is saved as a `.txt` file in a `feedback` folder in the game's user data folder, which on Windows is `%APPDATA%\Godot\app_userdata\Claw\feedback`. It isn't sent anywhere yet.
 
 ## How feedback works
 
@@ -94,6 +94,41 @@ From a terminal in the repository folder, run:
 ```
 
 This builds a single release executable, `publish/Claw.exe`, which you can launch directly. Exported builds are ignored by git.
+
+## Hosting the online server
+
+The game can also run as a dedicated server: a copy of the game with no player of its own, which hosts the game for other players. Start it with `-- --server` on the command line:
+
+```sh
+<path-to-godot-executable> --headless --path . -- --server
+```
+
+Copies of the game on the same local network find a dedicated server there just as they find any other hosted game, so this works without the internet too.
+
+The online server is a dedicated server on a small spot virtual machine in Microsoft Azure, in the France Central region, at `claw-online.francecentral.cloudapp.azure.com`. Scripts in `hosting/` bring it up and take it down, as often as you like.
+
+### What you need
+
+- [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) and the [Az PowerShell module](https://learn.microsoft.com/powershell/azure/install-azure-powershell) (`Install-Module Az -Scope CurrentUser`).
+- An Azure subscription you can create resources in.
+- `ssh`, `scp`, `ssh-keygen` and `tar` on your `PATH`. They come with Windows 10 and later, and with most Linux distributions.
+- `GODOT_BIN` set to the path of the Godot executable.
+
+### Running the scripts
+
+From a terminal in the repository folder:
+
+```powershell
+./hosting/up.ps1                    # create the server if needed, start it, and deploy the game to it
+./hosting/teardown.ps1              # delete all of the server's cloud resources
+./hosting/teardown.ps1 -Deallocate  # only stop and deallocate the server
+```
+
+`up.ps1` builds the game server from your checkout and uploads it, compressed, only if it has changed since the last deploy. That's under 1 MB. The server downloads Godot itself.
+
+The first script you run opens the browser to sign in to Azure. The sign-in is remembered, so later scripts don't ask again. If your account has more than one subscription, pick one with `-SubscriptionId <id>` or by setting `CLAW_AZURE_SUBSCRIPTION`. No credentials are stored in the repository. The SSH key used to deploy is created in your own `.ssh` folder on first use, and only your current address is allowed to connect to the server over SSH.
+
+A deleted server costs nothing. A deallocated one costs a little for its disk and public address, and starts again faster. The server is a spot instance, so Azure may stop it at any time when it needs the capacity back. Run `up.ps1` to start it again.
 
 ## Contributing
 

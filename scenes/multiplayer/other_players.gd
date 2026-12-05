@@ -4,7 +4,7 @@ extends Node3D
 ## players where this player's character is. Each other player's character is a
 ## child of this node, named after that player's network ID.
 
-## This player's own character.
+## This player's own character. A dedicated server has none.
 @export var player: Player
 ## What another player's character looks like.
 @export var other_player_scene: PackedScene
@@ -12,11 +12,14 @@ extends Node3D
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
-	# Send where the character is after it has moved this step, not before.
-	process_physics_priority = player.process_physics_priority + 1
+	if player != null:
+		# Send where the character is after it has moved this step, not before.
+		process_physics_priority = player.process_physics_priority + 1
 
 
 func _physics_process(_delta: float) -> void:
+	if player == null:
+		return
 	var peer := multiplayer.multiplayer_peer
 	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
