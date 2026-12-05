@@ -12,7 +12,7 @@ The game will grow out of early playtesting and community feedback rather than a
 
 ## Status
 
-Early development. You can walk a character around a mostly empty world, and see other players' characters (in orange) walk around it too. When the game starts, it joins the online server if it's running. If it isn't, copies of the game on the same local network find each other automatically: the first one started hosts the game and later ones join it. The first time you start the game, Windows may ask whether to allow it through the firewall. Allow it on private networks so other players can join. Stopping on the yellow Feedback pad opens a box where you can type feedback. Submitted feedback is saved as a `.txt` file in a `feedback` folder in the game's user data folder, which on Windows is `%APPDATA%\Godot\app_userdata\Claw\feedback`. It isn't sent anywhere yet.
+Early development. You can walk a character around a mostly empty world, and see other players' characters (in orange) walk around it too. When the game starts, it shows a loading indicator while it joins the online server. If the server can't be reached, it says so and lets you try again. Stopping on the yellow Feedback pad opens a box where you can type feedback. Submitted feedback is saved as a `.txt` file in a `feedback` folder in the game's user data folder, which on Windows is `%APPDATA%\Godot\app_userdata\Claw\feedback`. It isn't sent anywhere yet.
 
 ## How feedback works
 
@@ -53,6 +53,14 @@ From a terminal in the repository folder, open the project in the Godot editor:
 ```
 
 Leave out `-e` to run the game without opening the editor.
+
+The game joins the online server, so it can't be played while that's down. For development and testing, add `-- --local` to play on the local network instead:
+
+```sh
+<path-to-godot-executable> --path . -- --local
+```
+
+Copies started that way find each other automatically: the first one hosts the game and later ones join it. The first time you do this, Windows may ask whether to allow the game through the firewall. Allow it on private networks.
 
 ### Run the tests
 
@@ -103,7 +111,7 @@ The game can also run as a dedicated server: a copy of the game with no player o
 <path-to-godot-executable> --headless --path . -- --server
 ```
 
-Copies of the game on the same local network find a dedicated server there just as they find any other hosted game, so this works without the internet too.
+Copies of the game started with `-- --local` on the same machine or network find a dedicated server there just as they find any other hosted game, so you can test with one without the internet.
 
 The online server is a dedicated server on a small spot virtual machine in Microsoft Azure, in the France Central region, at `claw-online.francecentral.cloudapp.azure.com`. Scripts in `hosting/` bring it up and take it down, as often as you like.
 

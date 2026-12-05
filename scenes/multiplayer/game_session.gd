@@ -1,11 +1,14 @@
 class_name GameSession
 extends Node
-## Connects this game to other players, with no setup by the player. When it
-## starts, it first tries the online server. If that can't be reached, it looks
-## for a game already running on the local network and joins it. If it doesn't
-## find one either, it hosts a game that later copies on the network can join.
-## If the game it's in ends, it starts again from the beginning.
-## A dedicated server skips all that and hosts straight away.
+## Connects this game to other players, with no setup by the player. It joins
+## the online server. If that can't be reached, it gives up and says so, and
+## start() tries again. If the connection is lost later, it tries again by
+## itself.
+##
+## For development and testing, it can play on the local network instead: it
+## looks for a game already running there and joins it, and if it doesn't find
+## one, it hosts a game that later copies on the network can join. A dedicated
+## server hosts straight away.
 ##
 ## Finding a game on the local network works like this: a searching copy sends
 ## a short query to every machine on the network (and to its own machine). The
@@ -13,9 +16,10 @@ extends Node
 ## to that.
 
 enum State {
-	## Not connected to anything. The game is played alone.
+	## Not connected to anything, and not trying to.
 	OFFLINE,
-	## Trying the online server, then looking for a game on the local network.
+	## Trying to reach the online server, or looking for a game on the local
+	## network.
 	SEARCHING,
 	## Found a game and connecting to it.
 	JOINING,
@@ -23,6 +27,8 @@ enum State {
 	JOINED,
 	## Hosting a game that other copies can join.
 	HOSTING,
+	## Couldn't reach the online server.
+	FAILED,
 }
 
 signal state_changed(state: State)
@@ -30,13 +36,15 @@ signal state_changed(state: State)
 const QUERY := "claw?"
 const REPLY_PREFIX := "claw!"
 
-## The online server's host name or address. Empty means don't try it.
+## The online server's host name or address.
 @export var online_server := "claw-online.francecentral.cloudapp.azure.com"
 ## The port the online server's game runs on.
 @export var online_port := 47600
-## How long to try the online server before looking on the local network, in
-## seconds.
-@export var online_time := 3.0
+## How long to try reaching the online server before giving up, in seconds.
+@export var online_time := 5.0
+## Whether to play on the local network instead of the online server, for
+## development and testing.
+@export var local := false
 ## The port a game hosted here runs on.
 @export var game_port := 47600
 ## The port the host listens on for searching copies.
@@ -44,6 +52,10 @@ const REPLY_PREFIX := "claw!"
 ## How long to look for a game on the local network before hosting one, in
 ## seconds.
 @export var search_time := 1.0
+## Copies that start searching together, as when the game they were in ends,
+## search for up to this much longer each, chosen at random, so one hosts and
+## the others find it. A fraction of search_time.
+@export var search_time_spread := 0.5
 ## The network address to host on. "*" means every network the machine is on.
 @export var bind_address := "*"
 ## Whether this is a dedicated server, which hosts without looking for a game.
@@ -51,13 +63,13 @@ const REPLY_PREFIX := "claw!"
 
 var state := State.OFFLINE
 
-## While searching, sends queries and receives answers. While hosting, receives
-## queries and answers them.
+## While searching the local network, sends queries and receives answers.
+## While hosting, receives queries and answers them.
 var _socket: PacketPeerUDP
 ## Looks up the online server's address, so the game doesn't freeze while it
 ## waits for an answer.
 var _lookup := -1
-## Whether the game being joined, or tried, is the online server.
+## Whether this game is trying, or has, the online server.
 var _online := false
 var _online_time_left := 0.0
 var _search_time_left := 0.0
@@ -89,14 +101,13 @@ func _process(delta: float) -> void:
 			_answer_queries()
 
 
-## Drops any connection and looks for a game to join, as when the game starts.
-## A dedicated server hosts instead.
+## Drops any connection and connects again, as when the game starts.
 func start() -> void:
 	_disconnect()
 	if dedicated:
 		_host()
 		return
-	if online_server.is_empty():
+	if local:
 		_start_search()
 		return
 	_online = true
@@ -114,21 +125,21 @@ func _try_online(delta: float) -> void:
 			_join(address, online_port)
 		IP.RESOLVER_STATUS_WAITING:
 			if _online_time_left <= 0.0:
-				_give_up_online()
+				_fail()
 		_:
-			_give_up_online()
+			_fail()
 
 
 func _wait_for_online(delta: float) -> void:
 	_online_time_left -= delta
 	if _online_time_left <= 0.0:
-		_give_up_online()
+		_fail()
 
 
-## The online server can't be reached, so look on the local network instead.
-func _give_up_online() -> void:
+## The online server can't be reached.
+func _fail() -> void:
 	_disconnect()
-	_start_search()
+	_set_state(State.FAILED)
 
 
 func _start_search() -> void:
@@ -136,9 +147,7 @@ func _start_search() -> void:
 	_socket = PacketPeerUDP.new()
 	_socket.set_broadcast_enabled(true)
 	_socket.bind(0)
-	# Copies that start searching together, as when the game they were in ends,
-	# search for slightly different times, so one hosts and the others find it.
-	_search_time_left = search_time * randf_range(1.0, 1.5)
+	_search_time_left = search_time * (1.0 + randf() * search_time_spread)
 	_next_query_in = 0.0
 	_set_state(State.SEARCHING)
 
@@ -168,7 +177,7 @@ func _join(host: String, port: int) -> void:
 	var peer := ENetMultiplayerPeer.new()
 	if peer.create_client(host, port) != OK:
 		if _online:
-			_give_up_online()
+			_fail()
 		else:
 			start()
 		return
@@ -207,7 +216,7 @@ func _answer_queries() -> void:
 func _on_connection_failed() -> void:
 	# Replacing the multiplayer peer inside its own signal isn't safe.
 	if _online:
-		_give_up_online.call_deferred()
+		_fail.call_deferred()
 	else:
 		start.call_deferred()
 

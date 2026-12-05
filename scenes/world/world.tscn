@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scenes/multiplayer/other_players.gd" id="6_others"]
 [ext_resource type="PackedScene" path="res://scenes/multiplayer/other_player.tscn" id="7_other"]
 [ext_resource type="Script" path="res://scenes/world/world.gd" id="8_world"]
+[ext_resource type="PackedScene" path="res://scenes/multiplayer/connection_overlay.tscn" id="9_connection"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4rhad"]
 
@@ -67,6 +68,9 @@ player = NodePath("../Player")
 
 [node name="Session" type="Node" parent="."]
 script = ExtResource("5_session")
+
+[node name="ConnectionOverlay" parent="." node_paths=PackedStringArray("session") instance=ExtResource("9_connection")]
+session = NodePath("../Session")
 
 [node name="OtherPlayers" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("6_others")

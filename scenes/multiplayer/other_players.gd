@@ -12,6 +12,7 @@ extends Node3D
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.server_disconnected.connect(_remove_all)
 	if player != null:
 		# Send where the character is after it has moved this step, not before.
 		process_physics_priority = player.process_physics_priority + 1
@@ -48,9 +49,14 @@ func _set_position(character_position: Vector3) -> void:
 	character.position = character_position
 
 
-## Also called for every other player when this game loses its connection.
 func _on_peer_disconnected(id: int) -> void:
 	var character := get_node_or_null(str(id))
 	if character != null:
+		character.queue_free()
+
+
+## When the connection to the game is lost, every other player goes with it.
+func _remove_all() -> void:
+	for character in characters():
 		character.queue_free()
 

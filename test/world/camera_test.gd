@@ -7,11 +7,9 @@ extends GdUnitTestSuite
 ## space diagonal makes with the ground (about 35.26 degrees), with the horizon
 ## level.
 
-const WORLD_SCENE := "res://scenes/world/world.tscn"
-
 
 func test_camera_looks_down_at_isometric_angle() -> void:
-	var camera := _world_camera()
+	var camera := await _world_camera()
 	var forward := -camera.global_basis.z.normalized()
 
 	var downward_angle := rad_to_deg(asin(-forward.y))
@@ -20,7 +18,7 @@ func test_camera_looks_down_at_isometric_angle() -> void:
 
 
 func test_camera_looks_along_a_ground_diagonal() -> void:
-	var camera := _world_camera()
+	var camera := await _world_camera()
 	var forward := -camera.global_basis.z
 
 	assert_float(absf(forward.x)).is_equal_approx(absf(forward.z), 0.0001)
@@ -28,21 +26,21 @@ func test_camera_looks_along_a_ground_diagonal() -> void:
 
 
 func test_camera_horizon_is_level_and_upright() -> void:
-	var camera := _world_camera()
+	var camera := await _world_camera()
 
 	assert_float(camera.global_basis.x.y).is_equal_approx(0.0, 0.0001)
 	assert_float(camera.global_basis.y.y).is_greater(0.0)
 
 
 func test_player_starts_in_screen_centre() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	await runner.simulate_frames(1)
 
 	_assert_player_centred(runner)
 
 
 func test_camera_stays_centred_while_player_walks() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	var player: Player = runner.find_child("Player")
 	player.move_to(Vector3(20, 0, 5))
 
@@ -54,7 +52,7 @@ func test_camera_stays_centred_while_player_walks() -> void:
 
 
 func test_camera_stays_centred_after_player_stops() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	var player: Player = runner.find_child("Player")
 	player.move_to(Vector3(-6, 0, 8))
 
@@ -65,7 +63,7 @@ func test_camera_stays_centred_after_player_stops() -> void:
 
 
 func test_camera_keeps_its_angle_and_distance_while_following() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	var player: Player = runner.find_child("Player")
 	var camera := runner.scene().get_viewport().get_camera_3d()
 	var basis_before := camera.global_basis
@@ -95,5 +93,5 @@ func _assert_player_centred(runner: GdUnitSceneRunner) -> void:
 
 
 func _world_camera() -> Camera3D:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	return runner.scene().get_viewport().get_camera_3d()

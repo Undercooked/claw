@@ -6,7 +6,6 @@ What the game is and does from the player's point of view is described in the [g
 
 ## About this document
 
-- **Mostly from the developers.** Anyone, players included, may propose a technical requirement. In practice most will come from the developers, because few players think about how the game is built or hosted.
 - **Serving the game specification.** A technical requirement must never contradict the game specification. Where the two meet, the game specification decides what the game does and this one decides how.
 
 ### Requirement status
@@ -32,8 +31,8 @@ When a requirement is implemented, it moves from the second section to the first
 
 ### Networking
 
-- **T-005:** Copies of the game on the same local network find each other automatically, with no setup by the players.
-- **T-014:** Each copy of the game tries the online server first. If it can't be reached within a few seconds, the game looks for a game on the local network instead, and if there's none, it hosts one. Playing together on a local network, or with a dedicated server run on it, doesn't need the internet.
+- **T-005:** For development and testing, the game can be started with a local flag. Copies started that way play on the local network instead of the online server: they find each other automatically, the first one hosts, and later ones join. A dedicated server on the same network is found the same way, so none of this needs the internet.
+- **T-014:** Without the local flag, the game only ever joins the online server. If the server can't be reached, it never falls back to playing on the local network.
 
 ### Hosting
 
@@ -46,7 +45,7 @@ When a requirement is implemented, it moves from the second section to the first
 - **T-007:** The online server is hosted on Microsoft Azure.
 - **T-008:** The server runs in the Azure region that gives every play tester a good connection. That is the region with the lowest sum of the squares of the testers' pings, so a high ping for one tester counts for more than a low ping for another. For the first play testers, in the UK, South Africa and Mexico, that is France Central.
 - **T-009:** Hosting uses the cheapest resources that can run a game for up to 8 players. If the server is a virtual machine, it is a spot instance.
-- **T-010:** One command brings the server up: it creates the cloud resources if they don't exist yet, starts the server if it's stopped, and deploys the game to it. Another command takes the server down: by default it deletes the cloud resources, and optionally it only stops and deallocates the server instead. Both can be repeated any number of times.
+- **T-010:** One command brings the server up: it creates the cloud resources if they don't exist yet, starts the server if it's stopped, and deploys the game to it. Another command takes the server down: by default it deletes the cloud resources, and optionally it only stops and deallocates the server instead. Both commands are idempotent: running either one again, or while an earlier run is still going, leaves exactly one server (or none), never a second copy.
 - **T-011:** The hosting scripts can be run on a developer's machine, and can later be run unchanged from a GitHub Actions pipeline.
 - **T-012:** No credentials for the cloud account are stored in the repository. When run by a developer, the scripts sign in through the browser, and once signed in, later scripts don't ask again.
 - **T-013:** Deploying uploads as little as possible from the developer's machine: only the game itself, compressed, and only when it has changed. The server downloads everything else it needs itself.

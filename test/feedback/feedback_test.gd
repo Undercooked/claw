@@ -4,8 +4,6 @@ extends GdUnitTestSuite
 ## or Esc closes it, Submit saves the text as a .txt file, and Submit can't be
 ## clicked until some text has been entered.
 
-const WORLD_SCENE := "res://scenes/world/world.tscn"
-
 ## Each test saves feedback to its own folder, deleted afterwards, so tests
 ## never touch real player feedback.
 var _folder: String
@@ -22,7 +20,7 @@ func after_test() -> void:
 
 
 func test_overlay_is_closed_when_game_starts() -> void:
-	var runner := _world()
+	var runner := await _world()
 	await runner.simulate_frames(2)
 
 	assert_bool(_overlay(runner).is_open()).is_false()
@@ -30,7 +28,7 @@ func test_overlay_is_closed_when_game_starts() -> void:
 
 
 func test_stopping_in_feedback_area_opens_overlay() -> void:
-	var runner := _world()
+	var runner := await _world()
 	var player: Player = runner.find_child("Player")
 	var zone: FeedbackZone = runner.find_child("FeedbackZone")
 
@@ -41,7 +39,7 @@ func test_stopping_in_feedback_area_opens_overlay() -> void:
 
 
 func test_walking_elsewhere_does_not_open_overlay() -> void:
-	var runner := _world()
+	var runner := await _world()
 	var player: Player = runner.find_child("Player")
 	var zone: FeedbackZone = runner.find_child("FeedbackZone")
 
@@ -53,7 +51,7 @@ func test_walking_elsewhere_does_not_open_overlay() -> void:
 
 
 func test_walking_through_feedback_area_does_not_open_overlay() -> void:
-	var runner := _world()
+	var runner := await _world()
 	var player: Player = runner.find_child("Player")
 	var zone: FeedbackZone = runner.find_child("FeedbackZone")
 	# Straight through the middle of the area and out the other side.
@@ -68,7 +66,7 @@ func test_walking_through_feedback_area_does_not_open_overlay() -> void:
 
 
 func test_changing_direction_in_feedback_area_does_not_open_overlay() -> void:
-	var runner := _world()
+	var runner := await _world()
 	var player: Player = runner.find_child("Player")
 	var zone: FeedbackZone = runner.find_child("FeedbackZone")
 	player.move_to(zone.global_position)
@@ -222,14 +220,14 @@ func _wait_until_inside(runner: GdUnitSceneRunner, zone: FeedbackZone, player: P
 
 
 func _world() -> GdUnitSceneRunner:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	_overlay(runner).feedback_folder = _folder
 	return runner
 
 
 ## Walks the player into the feedback area and waits for the overlay to open.
 func _world_with_overlay_open() -> GdUnitSceneRunner:
-	var runner := _world()
+	var runner := await _world()
 	var player: Player = runner.find_child("Player")
 	player.move_to(runner.find_child("FeedbackZone").global_position)
 	await runner.await_func_on(_overlay(runner), "is_open").wait_until(5000).is_true()
