@@ -3,12 +3,11 @@ extends GdUnitTestSuite
 ## (right-clicking tells the character where to move to). Only the ground can
 ## be right-clicked: not the sky or anything past the ground's edge.
 
-const WORLD_SCENE := "res://scenes/world/world.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
 
 
 func test_world_contains_one_player() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 
 	var players := runner.scene().find_children("*", "Player", true, false)
 
@@ -16,7 +15,7 @@ func test_world_contains_one_player() -> void:
 
 
 func test_right_click_on_ground_moves_player_there() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	var player: Player = runner.find_child("Player")
 	var camera := runner.scene().get_viewport().get_camera_3d()
 	var destination := Vector3(3, 0, -2)
@@ -33,7 +32,7 @@ func test_right_click_on_ground_moves_player_there() -> void:
 
 
 func test_left_click_does_not_move_player() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	var player: Player = runner.find_child("Player")
 	var camera := runner.scene().get_viewport().get_camera_3d()
 
@@ -83,7 +82,7 @@ func test_new_move_to_replaces_current_target() -> void:
 
 
 func test_right_click_on_sky_does_not_move_player() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	var player: Player = runner.find_child("Player")
 	var camera := runner.scene().get_viewport().get_camera_3d()
 	# The top-left corner of the screen shows sky beyond the ground's edge.
@@ -100,7 +99,7 @@ func test_right_click_on_sky_does_not_move_player() -> void:
 
 
 func test_right_click_past_ground_edge_does_not_move_player() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	var player: Player = runner.find_child("Player")
 	var camera := runner.scene().get_viewport().get_camera_3d()
 	# The ground is 50 metres across, centred on the origin, so its edge is at
@@ -116,7 +115,7 @@ func test_right_click_past_ground_edge_does_not_move_player() -> void:
 
 
 func test_right_click_on_player_walks_to_ground_behind_it() -> void:
-	var runner := scene_runner(WORLD_SCENE)
+	var runner := await LocalWorld.start(self)
 	var player: Player = runner.find_child("Player")
 	var camera := runner.scene().get_viewport().get_camera_3d()
 	var mouse := camera.unproject_position(player.global_position + Vector3(0, 1.6, 0))

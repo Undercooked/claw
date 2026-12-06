@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/multiplayer/connection_overlay.gd" id="1_overlay"]
+
+[node name="ConnectionOverlay" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_overlay")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="Dim"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -60.0
+offset_right = 180.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Dim/Panel"]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Rows" type="VBoxContainer" parent="Dim/Panel/Margin"]
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Message" type="Label" parent="Dim/Panel/Margin/Rows"]
+unique_name_in_owner = true
+text = "Connecting to the server…"
+horizontal_alignment = 1
+
+[node name="Spinner" type="ProgressBar" parent="Dim/Panel/Margin/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+show_percentage = false
+indeterminate = true
+
+[node name="RetryButton" type="Button" parent="Dim/Panel/Margin/Rows"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(100, 0)
+size_flags_horizontal = 4
+text = "Try again"

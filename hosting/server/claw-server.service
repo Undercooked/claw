@@ -1,0 +1,20 @@
+# The online game server: the game running headless as a dedicated server.
+# setup.sh installs this as a systemd service.
+[Unit]
+Description=Claw dedicated game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=claw-game
+ExecStart=/opt/claw/godot --headless --main-pack /opt/claw/claw.pck -- --server
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/claw-game
+
+[Install]
+WantedBy=multi-user.target

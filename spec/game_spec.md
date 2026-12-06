@@ -1,11 +1,13 @@
 # Game specification
 
-This document describes what the game is and what it does, from the player's point of view. Someone given only this document, and no code, should be able to recreate the game.
+This document describes what the game is and what it does, from the player's point of view: the world, the game mechanics, and anything else players see or experience directly. Someone given only this document, and no code, should be able to recreate the game.
+
+How the game is built, hosted and delivered is described separately, in the [technical specification](technical_spec.md).
 
 ## About this document
 
 - **Written by the players, for the players.** Every requirement here comes from a player idea or request that has been accepted. Requirements may be reworded for clarity, but nothing may be added and the meaning may not be changed.
-- **What it is not.** This is not a technical specification. It does not say how features are built, and it does not cover edge cases. Anything the spec leaves open may be implemented in any reasonable way.
+- **What it is not.** This is not a technical specification. It does not say how features are built, and it does not cover edge cases. Technical requirements go in the [technical specification](technical_spec.md). Anything the spec leaves open may be implemented in any reasonable way.
 - **Adding detail.** If players want something pinned down more precisely, they propose and vote on it like any other request. Once accepted, it is added here.
 
 ### Requirement status
@@ -45,6 +47,9 @@ When a requirement is implemented, it moves from the second section to the first
 ### Multiplayer
 
 - **R-012:** The game has multiplayer.
+- **R-013:** Players can play together over the internet, not only on the same local network.
+- **R-014:** The shared game world is hosted online, so it keeps existing when any player leaves, including the first player who joined it.
+- **R-015:** Until the game has connected to the other players, a loading indicator is shown and the game can't be played. If it can't connect, the player is told so and can try again.
 
 ## Accepted, not yet implemented
 

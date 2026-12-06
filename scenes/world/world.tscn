@@ -4,9 +4,11 @@
 [ext_resource type="Script" uid="uid://csp5xqamm0jgm" path="res://scenes/world/follow_camera.gd" id="2_camera"]
 [ext_resource type="PackedScene" path="res://scenes/feedback/feedback_zone.tscn" id="3_zone"]
 [ext_resource type="PackedScene" path="res://scenes/feedback/feedback_overlay.tscn" id="4_overlay"]
-[ext_resource type="Script" path="res://scenes/multiplayer/lan_session.gd" id="5_session"]
+[ext_resource type="Script" path="res://scenes/multiplayer/game_session.gd" id="5_session"]
 [ext_resource type="Script" path="res://scenes/multiplayer/other_players.gd" id="6_others"]
 [ext_resource type="PackedScene" path="res://scenes/multiplayer/other_player.tscn" id="7_other"]
+[ext_resource type="Script" path="res://scenes/world/world.gd" id="8_world"]
+[ext_resource type="PackedScene" path="res://scenes/multiplayer/connection_overlay.tscn" id="9_connection"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4rhad"]
 
@@ -30,6 +32,7 @@ size = Vector2(50, 50)
 size = Vector3(50, 1, 50)
 
 [node name="World" type="Node3D" unique_id=1271703846]
+script = ExtResource("8_world")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2060235483]
 environment = SubResource("Environment_sl2e5")
@@ -63,8 +66,11 @@ player = NodePath("../Player")
 
 [node name="FeedbackOverlay" parent="." instance=ExtResource("4_overlay")]
 
-[node name="LanSession" type="Node" parent="."]
+[node name="Session" type="Node" parent="."]
 script = ExtResource("5_session")
+
+[node name="ConnectionOverlay" parent="." node_paths=PackedStringArray("session") instance=ExtResource("9_connection")]
+session = NodePath("../Session")
 
 [node name="OtherPlayers" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("6_others")
