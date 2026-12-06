@@ -71,7 +71,8 @@ func test_trying_again_shows_the_loading_indicator_again() -> void:
 ## Starts the world, on the local network or trying an online server that
 ## isn't there, on ports no other test uses.
 func _world(local: bool, search_time := 0.5) -> GdUnitSceneRunner:
-	var world: World = WORLD.instantiate()
+	# The scene runner only frees scenes it loads itself, so free this one too.
+	var world: World = auto_free(WORLD.instantiate())
 	world.local = local
 	var session: GameSession = world.get_node("Session")
 	session.online_server = "127.0.0.1"

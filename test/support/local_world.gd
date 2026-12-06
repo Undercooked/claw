@@ -8,7 +8,8 @@ const TIMEOUT_MSEC := 5000
 
 
 static func start(suite: GdUnitTestSuite) -> GdUnitSceneRunner:
-	var world: World = load(WORLD_SCENE).instantiate()
+	# The scene runner only frees scenes it loads itself, so free this one too.
+	var world: World = suite.auto_free(load(WORLD_SCENE).instantiate())
 	world.local = true
 	var session: GameSession = world.get_node("Session")
 	var port := 40000 + 4 * randi_range(0, 4999)
